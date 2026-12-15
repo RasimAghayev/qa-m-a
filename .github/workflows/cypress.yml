@@ -1,43 +1,29 @@
-name: Cypress Tests with Dependency and Artifact Caching
+name: Cypress Tests
 
+# This repository holds only Cypress e2e specs that run against public sites
+# (cypress.config.js baseUrl). There is no application to build or start.
 on: push
 
+permissions:
+  contents: read
+
 jobs:
-  install:
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Cypress install
-        uses: cypress-io/github-action@v7.4.9
-        with:
-          # Disable running of tests within install job
-          runTests: false
-          build: npm run build
-
-      - name: Save build folder
-        uses: actions/upload-artifact@v7
-        with:
-          name: build
-          if-no-files-found: error
-          path: build
-
   cypress-run:
     runs-on: ubuntu-26.04
-    needs: install
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Download the build folder
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: build
-          path: build
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.9
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
-          start: npm start
           browser: chrome
+
+      - name: Save screenshots of failed specs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
