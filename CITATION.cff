@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "qa-m-a"
+abstract: "Cypress 13 E2E end-to-end test-automation practice repo testing live third-party sites (turbo.az, abb-bank.az, yelo.az); no app of its own, Docker containerized test runner"
+type: software
+authors:
+  - family-names: "Aghayev"
+    given-names: "Rasim"
+repository-code: "https://github.com/RasimAghayev/qa-m-a"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-15"
+keywords: []
