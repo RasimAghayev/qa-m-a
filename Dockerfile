@@ -65,6 +65,9 @@ RUN npx cypress run > /app/cypress-run.log 2>&1 ; echo $? > /app/.cypress-exit-c
 # have never executed in this repo's CI even once, per Phase 3's audit) is
 # documented in docs/BASELINE.md, not hidden as a pass.
 FROM test-run AS test
+# One-shot test runner: the container exits when the suite ends and serves nothing, so there is no
+# process to probe. Health checking is disabled explicitly (Trivy DS-0026) instead of a fake probe.
+HEALTHCHECK NONE
 RUN test "$(cat /app/.cypress-exit-code)" = "0"
 
 # `test` is deliberately the LAST stage in this file, so the default build
