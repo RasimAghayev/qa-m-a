@@ -1,43 +1,38 @@
-name: Cypress Tests with Dependency and Artifact Caching
+# E2E suite: the specs in cypress/e2e run against live public sites (baseUrl in cypress.config.js).
+# This repo has no app to build or start, so the action only installs dependencies and runs the specs.
+# GR-12: versions verified 2026-12-23 (actions/checkout v7.0.1, cypress-io/github-action v7.4.11).
+name: Cypress Tests
 
 on: push
+
+permissions:
+  contents: read
 
 jobs:
   install:
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Cypress install
-        uses: cypress-io/github-action@v7.4.9
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
-          # Disable running of tests within install job
+          # Install and cache npm dependencies and the Cypress binary; tests run in the next job.
           runTests: false
-          build: npm run build
-
-      - name: Save build folder
-        uses: actions/upload-artifact@v7
-        with:
-          name: build
-          if-no-files-found: error
-          path: build
 
   cypress-run:
     runs-on: ubuntu-26.04
     needs: install
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Download the build folder
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: build
-          path: build
+          persist-credentials: false
 
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.9
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
-          start: npm start
           browser: chrome
